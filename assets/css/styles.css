@@ -1,0 +1,81 @@
+    /* Configurações de base e transições suaves respeitando acessibilidade */
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.dark body {
+      background-color: #000000;
+      color: #F5F5F7;
+    }
+
+    /* Animação de entrada suave dos cards */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-card-enter {
+      animation: cardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Estilos do SortableJS (ghost e item arrastado) */
+    .sortable-ghost {
+      opacity: 0.35;
+      transform: scale(0.97);
+    }
+
+    .sortable-chosen {
+      cursor: grabbing !important;
+    }
+
+    .sortable-drag {
+      opacity: 0.96 !important;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16) !important;
+      transform: scale(1.02) !important;
+      z-index: 50;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(134, 134, 139, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(134, 134, 139, 0.5);
+    }
+
+    /* Respeito estrito à preferência de redução de movimento */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }

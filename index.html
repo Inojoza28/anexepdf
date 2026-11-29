@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AnexePDF — Juntar PDFs e converter imagens em PDF online</title>
+  <meta name="description" content="Junte PDFs, converta imagens em PDF e crie slides PowerPoint grátis com o AnexePDF. Organize arquivos no navegador, sem enviá-los para servidores." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="application-name" content="AnexePDF" />
+  <meta name="theme-color" content="#007AFF" />
+
+  <!-- Identidade visual -->
+  <link rel="icon" type="image/png" href="./assets/images/Icon.png" />
+  <link rel="apple-touch-icon" href="./assets/images/Icon.png" />
+
+  <!-- Compartilhamento em redes sociais -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="AnexePDF" />
+  <meta property="og:title" content="AnexePDF — Juntar PDFs e converter imagens em PDF online" />
+  <meta property="og:description" content="Junte PDFs, converta imagens em PDF e crie slides PowerPoint grátis com o AnexePDF. Organize arquivos no navegador, sem enviá-los para servidores." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="AnexePDF — Juntar PDFs e converter imagens em PDF online" />
+  <meta name="twitter:description" content="Junte PDFs, converta imagens em PDF e crie slides PowerPoint grátis com o AnexePDF. Organize arquivos no navegador, sem enviá-los para servidores." />
+
+  <!-- Dados estruturados da aplicação -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AnexePDF",
+      "description": "Junte PDFs, converta imagens em PDF e crie slides PowerPoint grátis com o AnexePDF. Organize arquivos no navegador, sem enviá-los para servidores.",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requer JavaScript e um navegador atualizado.",
+      "isAccessibleForFree": true,
+      "featureList": [
+        "Juntar documentos PDF em um único arquivo",
+        "Converter imagens JPG, JPEG, PNG e WEBP em PDF",
+        "Criar apresentações PowerPoint a partir de imagens",
+        "Reordenar arquivos antes de exportar",
+        "Processar arquivos localmente no navegador"
+      ]
+    }
+  </script>
+
+  <!-- Fonte Inter (Google Fonts) com fallback nativo Apple -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./assets/js/tailwind.config.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <!-- PDF-Lib (Manipulação e unificação de PDFs) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <!-- PDF.js (Pré-visualização e contagem de páginas de PDFs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- PptxGenJS (Geração de PowerPoint .pptx) -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <!-- SortableJS (Reorganização drag-and-drop fluida Desktop + Mobile) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-apple-blue/20 selection:text-apple-blue">
+
+  <!-- Cabeçalho minimalista estilo Apple -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#F5F5F7]/80 dark:bg-black/80 border-b border-apple-border/70 dark:border-apple-darkBorder/70 transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Logotipo -->
+      <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-2.5 group focus:outline-none">
+        <img src="./assets/images/Icon.png" alt="" aria-hidden="true" width="44" height="44" class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0 group-hover:scale-105 transition-transform duration-200" />
+        <span class="text-lg sm:text-[19px] font-semibold tracking-tight text-apple-text dark:text-[#F5F5F7]">
+          Anexe<span class="text-apple-blue">PDF</span>
+        </span>
+      </a>
+
+      <!-- Selo de privacidade + Alternador de Tema -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 dark:bg-apple-darkCard border border-apple-border/80 dark:border-apple-darkBorder text-xs font-medium text-apple-secondary">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-apple-success shrink-0"></i>
+          <span>Seus arquivos permanecem no seu dispositivo.</span>
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Alternar tema claro ou escuro"
+          title="Alternar tema"
+          class="p-2.5 rounded-full bg-white dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder text-apple-text dark:text-[#F5F5F7] hover:bg-gray-100 dark:hover:bg-apple-darkElevated active:scale-95 transition-all shadow-apple-sm"
+        >
+          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4 block dark:hidden"></i>
+          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-6 sm:pb-12">
+    
+    <!-- Hero Section -->
+    <section class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+      <h1 class="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight leading-[1.12] text-apple-text dark:text-[#F5F5F7] mb-3 sm:mb-4">
+        Transforme seus arquivos em um só.
+      </h1>
+      <p class="text-base sm:text-lg text-apple-secondary leading-relaxed font-normal px-2">
+        Adicione suas imagens e documentos, organize como preferir e baixe tudo em um único arquivo.
+      </p>
+
+      <!-- Selo de privacidade no mobile -->
+      <div class="mt-4 inline-flex sm:hidden items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder text-[11px] font-medium text-apple-secondary">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-apple-success shrink-0"></i>
+        <span>Seus arquivos permanecem no seu dispositivo.</span>
+      </div>
+    </section>
+
+    <!-- Área de Upload (Dropzone) -->
+    <section aria-label="Área de envio de arquivos" class="mb-8">
+      <div
+        id="dropZone"
+        role="button"
+        tabindex="0"
+        aria-label="Arraste seus arquivos até aqui ou clique para selecionar"
+        class="relative group rounded-2xl bg-apple-card dark:bg-apple-darkCard border-2 border-dashed border-apple-border dark:border-apple-darkBorder hover:border-apple-blue dark:hover:border-apple-blue transition-all duration-200 p-7 sm:p-10 text-center shadow-apple-sm hover:shadow-apple-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-apple-blue/40"
+      >
+        <!-- Inputs ocultos para seleção de arquivos e câmera -->
+        <input
+          id="fileInput"
+          type="file"
+          multiple
+          accept=".pdf,application/pdf,image/jpeg,image/jpg,image/png,image/webp"
+          class="hidden"
+        />
+        <input
+          id="cameraInput"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="hidden"
+        />
+
+        <div class="flex flex-col items-center justify-center pointer-events-none">
+          <div id="dropZoneIconWrapper" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#F5F5F7] dark:bg-apple-darkElevated text-apple-blue flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
+            <i data-lucide="file-plus-2" class="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.8]"></i>
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-semibold text-apple-text dark:text-[#F5F5F7] mb-1.5">
+            Arraste seus arquivos até aqui
+          </h2>
+          <p class="text-sm text-apple-secondary mb-5 max-w-md">
+            Combine documentos PDF e imagens em qualquer ordem com processamento instantâneo.
+          </p>
+        </div>
+
+        <!-- Botões de Ação do Upload -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md mx-auto relative z-10">
+          <button
+            id="selectFilesBtn"
+            type="button"
+            class="w-full h-11 px-5 inline-flex items-center justify-center gap-2 rounded-xl bg-apple-blue hover:bg-apple-blueHover active:scale-[0.98] text-white font-medium text-sm shadow-apple-sm transition-all"
+          >
+            <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+            <span>Selecionar arquivos</span>
+          </button>
+
+          <button
+            id="cameraBtn"
+            type="button"
+            class="w-full h-11 px-5 inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-apple-darkElevated hover:bg-gray-50 dark:hover:bg-[#3A3A3C] active:scale-[0.98] text-apple-text dark:text-[#F5F5F7] font-medium text-sm border border-apple-border dark:border-apple-darkBorder shadow-apple-sm transition-all"
+            title="Tirar foto com a câmera do dispositivo"
+          >
+            <i data-lucide="camera" class="w-4 h-4 text-apple-blue shrink-0"></i>
+            <span>Câmera</span>
+          </button>
+        </div>
+
+        <p class="mt-5 text-xs text-apple-secondary tracking-wide pointer-events-none">
+          Formatos suportados: <span class="font-medium text-apple-text/80 dark:text-[#F5F5F7]/80">PDF, JPG, JPEG, PNG, WEBP</span> • Máx. 100 MB por arquivo
+        </p>
+      </div>
+    </section>
+
+    <!-- Área de Organização dos Arquivos (Exibida quando há arquivos) -->
+    <section id="workspaceSection" class="hidden space-y-6">
+      
+      <!-- Barra de Controle da Lista -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-base sm:text-lg font-semibold text-apple-text dark:text-[#F5F5F7]">
+            Ordem dos arquivos
+          </h3>
+          <span
+            id="filesCountBadge"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-apple-blue/10 text-apple-blue"
+          >
+            0 arquivos
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="addMoreBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder text-apple-text dark:text-[#F5F5F7] hover:bg-gray-50 dark:hover:bg-apple-darkElevated active:scale-95 transition-all shadow-apple-sm"
+          >
+            <i data-lucide="plus" class="w-4 h-4 text-apple-blue"></i>
+            <span>Adicionar mais</span>
+          </button>
+
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder text-apple-error hover:bg-red-50 dark:hover:bg-red-950/30 active:scale-95 transition-all shadow-apple-sm"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Limpar tudo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dica sutil de arrastar -->
+      <p class="text-xs text-apple-secondary flex items-center gap-1.5 -mt-3">
+        <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+        <span>Arraste os cards ou use as setas para definir a sequência das páginas ou slides.</span>
+      </p>
+
+      <!-- Grid de Cards Reorganizáveis -->
+      <div
+        id="fileListContainer"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+        aria-live="polite"
+      >
+        <!-- Cards inseridos dinamicamente via JavaScript -->
+      </div>
+
+      <!-- Opções Avançadas (Accordion Expansível) -->
+      <div class="rounded-2xl bg-apple-card dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder shadow-apple-sm overflow-hidden transition-colors">
+        <button
+          id="advancedToggleBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="advancedPanel"
+          class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-gray-50/70 dark:hover:bg-apple-darkElevated/50 transition-colors"
+        >
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-apple-blue"></i>
+            <span class="text-sm font-semibold text-apple-text dark:text-[#F5F5F7]">
+              Opções avançadas de exportação
+            </span>
+            <span class="text-xs text-apple-secondary hidden sm:inline">
+              (Opcional)
+            </span>
+          </div>
+          <i
+            id="advancedChevron"
+            data-lucide="chevron-down"
+            class="w-4 h-4 text-apple-secondary transition-transform duration-200"
+          ></i>
+        </button>
+
+        <div id="advancedPanel" class="hidden border-t border-apple-border/80 dark:border-apple-darkBorder px-5 py-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Tamanho da página (PDF) -->
+            <div>
+              <label for="pdfPageSize" class="block text-xs font-medium text-apple-secondary mb-1.5">
+                Tamanho da página (PDF)
+              </label>
+              <select
+                id="pdfPageSize"
+                class="w-full rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder px-3 py-2.5 text-sm text-apple-text dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-apple-blue"
+              >
+                <option value="original" selected>Original (recomendado)</option>
+                <option value="a4">A4 (210 × 297 mm)</option>
+              </select>
+            </div>
+
+            <!-- Orientação (PDF) -->
+            <div>
+              <label for="pdfOrientation" class="block text-xs font-medium text-apple-secondary mb-1.5">
+                Orientação (PDF)
+              </label>
+              <select
+                id="pdfOrientation"
+                class="w-full rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder px-3 py-2.5 text-sm text-apple-text dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-apple-blue"
+              >
+                <option value="auto" selected>Automática</option>
+                <option value="portrait">Retrato (Vertical)</option>
+                <option value="landscape">Paisagem (Horizontal)</option>
+              </select>
+            </div>
+
+            <!-- Margens (PDF) -->
+            <div>
+              <label for="pdfMargin" class="block text-xs font-medium text-apple-secondary mb-1.5">
+                Margens (PDF)
+              </label>
+              <select
+                id="pdfMargin"
+                class="w-full rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder px-3 py-2.5 text-sm text-apple-text dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-apple-blue"
+              >
+                <option value="none" selected>Nenhuma (0 pt)</option>
+                <option value="small">Pequena (20 pt)</option>
+                <option value="standard">Padrão (40 pt)</option>
+              </select>
+            </div>
+
+            <!-- Qualidade (PDF) -->
+            <div>
+              <label for="pdfQuality" class="block text-xs font-medium text-apple-secondary mb-1.5">
+                Qualidade das imagens
+              </label>
+              <select
+                id="pdfQuality"
+                class="w-full rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder px-3 py-2.5 text-sm text-apple-text dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-apple-blue"
+              >
+                <option value="original" selected>Original (Alta definição)</option>
+                <option value="compressed">Compactada (Menor tamanho)</option>
+              </select>
+            </div>
+
+            <!-- Proporção PowerPoint (Exibida quando só há imagens) -->
+            <div id="pptxAspectContainer" class="sm:col-span-2 lg:col-span-4 pt-2 border-t border-apple-border/60 dark:border-apple-darkBorder/60">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="block text-xs font-semibold text-apple-text dark:text-[#F5F5F7]">
+                    Proporção dos slides (PowerPoint .pptx)
+                  </span>
+                  <span class="text-xs text-apple-secondary">
+                    Disponível porque todos os arquivos selecionados são imagens.
+                  </span>
+                </div>
+                <div class="inline-flex rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated p-1 border border-apple-border dark:border-apple-darkBorder self-start">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="pptxRatio" value="16x9" checked class="sr-only peer" />
+                    <span class="block px-3.5 py-1.5 rounded-lg text-xs font-medium text-apple-secondary peer-checked:bg-white dark:peer-checked:bg-apple-darkCard peer-checked:text-apple-text dark:peer-checked:text-white peer-checked:shadow-sm transition-all">
+                      Widescreen (16:9)
+                    </span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="pptxRatio" value="4x3" class="sr-only peer" />
+                    <span class="block px-3.5 py-1.5 rounded-lg text-xs font-medium text-apple-secondary peer-checked:bg-white dark:peer-checked:bg-apple-darkCard peer-checked:text-apple-text dark:peer-checked:text-white peer-checked:shadow-sm transition-all">
+                      Padrão (4:3)
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Área de Download e Exportação -->
+      <div
+        id="exportCard"
+        class="rounded-2xl bg-apple-card dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder p-5 sm:p-6 shadow-apple-md transition-all"
+      >
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          
+          <!-- Resumo + Nome do Arquivo -->
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-apple-secondary">
+              <span class="inline-flex items-center gap-1.5 font-medium text-apple-text dark:text-[#F5F5F7]">
+                <i data-lucide="files" class="w-4 h-4 text-apple-blue"></i>
+                <span id="summaryFileCount">0 arquivos</span>
+              </span>
+              <span>•</span>
+              <span id="summaryPageCount">0 páginas/slides</span>
+              <span>•</span>
+              <span id="summaryTotalSize">0 KB</span>
+            </div>
+
+            <!-- Campo de Nome do Arquivo Final -->
+            <div class="max-w-md">
+              <label for="outputFileName" class="sr-only">Nome do arquivo final</label>
+              <div class="relative flex items-center">
+                <i data-lucide="file-signature" class="w-4 h-4 text-apple-secondary absolute left-3.5 pointer-events-none"></i>
+                <input
+                  id="outputFileName"
+                  type="text"
+                  value="AnexePDF-documento"
+                  placeholder="Nome do arquivo final"
+                  maxlength="80"
+                  class="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder text-sm font-medium text-apple-text dark:text-[#F5F5F7] placeholder-apple-secondary focus:outline-none focus:ring-2 focus:ring-apple-blue transition-all"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Botões de Download -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <!-- Botão Secundário PowerPoint (Exibido apenas quando todos são imagens) -->
+            <button
+              id="downloadPptxBtn"
+              type="button"
+              class="hidden h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-white dark:bg-apple-darkElevated hover:bg-gray-50 dark:hover:bg-[#3A3A3C] active:scale-[0.98] text-apple-text dark:text-[#F5F5F7] border border-apple-border dark:border-apple-darkBorder shadow-apple-sm font-semibold text-sm transition-all"
+            >
+              <i data-lucide="presentation" class="w-4 h-4 text-orange-500 shrink-0"></i>
+              <span>Baixar PowerPoint</span>
+            </button>
+
+            <!-- Botão Principal PDF -->
+            <button
+              id="downloadPdfBtn"
+              type="button"
+              class="h-11 inline-flex items-center justify-center gap-2 px-6 rounded-xl bg-apple-blue hover:bg-apple-blueHover active:scale-[0.98] text-white font-semibold text-sm shadow-apple-sm transition-all"
+            >
+              <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+              <span>Baixar PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Progresso Real durante Exportação -->
+        <div id="progressContainer" class="hidden mt-5 pt-4 border-t border-apple-border/70 dark:border-apple-darkBorder/70">
+          <div class="flex items-center justify-between text-xs font-medium mb-2">
+            <span id="progressStatusText" class="text-apple-text dark:text-[#F5F5F7] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-apple-blue animate-ping"></span>
+              Processando arquivos...
+            </span>
+            <span id="progressPercentText" class="text-apple-secondary tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#F5F5F7] dark:bg-apple-darkElevated overflow-hidden">
+            <div
+              id="progressBarFill"
+              class="h-full bg-apple-blue rounded-full transition-all duration-200 ease-out"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Feedback Discreto de Sucesso -->
+        <div
+          id="successBanner"
+          class="hidden mt-5 pt-4 border-t border-apple-border/70 dark:border-apple-darkBorder/70 flex items-center justify-between gap-3 text-sm"
+        >
+          <div class="flex items-center gap-2.5 text-apple-success font-medium">
+            <div class="w-6 h-6 rounded-full bg-apple-success/15 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
+            </div>
+            <span id="successMessageText">Arquivo gerado e baixado com sucesso!</span>
+          </div>
+          <span class="text-xs text-apple-secondary hidden sm:inline">
+            Você pode reorganizar ou baixar novamente quando quiser.
+          </span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Barra Flutuante Mobile para Acesso Rápido à Exportação -->
+  <div
+    id="mobileStickyBar"
+    class="sm:hidden fixed bottom-0 inset-x-0 z-20 backdrop-blur-xl bg-white/95 dark:bg-apple-darkCard/95 border-t border-apple-border dark:border-apple-darkBorder px-4 pt-3 pb-3.5 flex flex-col gap-2.5 shadow-apple-lg translate-y-full transition-transform duration-300"
+  >
+    <div class="w-full flex items-center justify-between gap-3 text-xs">
+      <p id="mobileBarCount" class="font-semibold text-apple-text dark:text-[#F5F5F7] leading-snug">
+        0 arquivos • 0 páginas/slides
+      </p>
+      <p id="mobileBarSize" class="text-apple-secondary font-medium shrink-0">
+        Total: 0 KB
+      </p>
+    </div>
+    <div class="w-full flex items-center gap-2.5">
+      <button
+        id="mobilePptxBtn"
+        type="button"
+        class="hidden flex-1 h-10 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white dark:bg-apple-darkElevated border border-apple-border dark:border-apple-darkBorder text-xs font-semibold text-apple-text dark:text-[#F5F5F7] shadow-apple-sm active:scale-95 transition-transform"
+      >
+        <i data-lucide="presentation" class="w-3.5 h-3.5 text-orange-500 shrink-0"></i>
+        <span>Baixar .PPTX</span>
+      </button>
+      <button
+        id="mobilePdfBtn"
+        type="button"
+        class="flex-1 h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-apple-blue text-white text-xs font-semibold shadow-apple-sm active:scale-95 transition-transform"
+      >
+        <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Baixar PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação / Erros Amigáveis -->
+  <div
+    id="toastContainer"
+    aria-live="assertive"
+    class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"
+  ></div>
+
+  <!-- Modal de Visualização Ampliada (Lightbox) -->
+  <div
+    id="previewModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="previewModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-md transition-opacity"
+  >
+    <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-apple-card dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder shadow-apple-lg overflow-hidden">
+      <!-- Topo do Modal -->
+      <div class="px-5 py-3.5 border-b border-apple-border dark:border-apple-darkBorder flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h4 id="previewModalTitle" class="text-sm sm:text-base font-semibold text-apple-text dark:text-[#F5F5F7] truncate">
+            Visualização do arquivo
+          </h4>
+          <p id="previewModalMeta" class="text-xs text-apple-secondary truncate">
+            Detalhes
+          </p>
+        </div>
+        <button
+          id="closePreviewModalBtn"
+          type="button"
+          aria-label="Fechar visualização"
+          class="p-2 rounded-full bg-[#F5F5F7] dark:bg-apple-darkElevated text-apple-text dark:text-[#F5F5F7] hover:bg-gray-200 dark:hover:bg-[#3A3A3C] transition-colors"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo Ampliado -->
+      <div
+        id="previewModalBody"
+        class="flex-1 overflow-auto p-4 sm:p-6 bg-[#F5F5F7]/60 dark:bg-black/60 flex flex-col items-center justify-start gap-4"
+      >
+        <!-- Canvas ou Imagem em alta definição injetados aqui -->
+      </div>
+
+      <!-- Rodapé do Modal (Paginação para PDFs multipágina) -->
+      <div
+        id="previewModalFooter"
+        class="hidden px-5 py-3 border-t border-apple-border dark:border-apple-darkBorder flex items-center justify-center gap-4 bg-apple-card dark:bg-apple-darkCard"
+      >
+        <button
+          id="prevPagePreviewBtn"
+          type="button"
+          class="p-2 rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated text-apple-text dark:text-[#F5F5F7] disabled:opacity-40"
+        >
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <span id="previewPageIndicator" class="text-xs font-medium text-apple-text dark:text-[#F5F5F7] tabular-nums">
+          Página 1 de 1
+        </span>
+        <button
+          id="nextPagePreviewBtn"
+          type="button"
+          class="p-2 rounded-xl bg-[#F5F5F7] dark:bg-apple-darkElevated text-apple-text dark:text-[#F5F5F7] disabled:opacity-40"
+        >
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé Discreto -->
+  <footer class="pt-5 pb-28 sm:py-6 px-4 text-center text-xs text-apple-secondary border-t border-apple-border/50 dark:border-apple-darkBorder/50">
+    <p>AnexePDF • Processamento 100% local no seu navegador. Nenhum arquivo é enviado para servidores.</p>
+  </footer>
+
+  <!-- Lógica Modular da Aplicação -->
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
