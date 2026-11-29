@@ -147,17 +147,29 @@
         init() {
           // Tema claro (#F5F5F7 / #FFFFFF) é sempre o padrão inicial.
           // Ativa o modo escuro somente se o usuário tiver escolhido manualmente antes.
-          const savedTheme = localStorage.getItem('anexepdf_theme');
-          if (savedTheme === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
+          let savedTheme = 'light';
+          try {
+            savedTheme = localStorage.getItem('anexepdf_theme');
+          } catch {
+            // A troca de tema continua disponível quando o armazenamento está bloqueado.
           }
+          this.apply(savedTheme === 'dark');
 
           dom.themeToggleBtn.addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('anexepdf_theme', isDark ? 'dark' : 'light');
+            const isDark = !document.documentElement.classList.contains('dark');
+            this.apply(isDark);
+            try {
+              localStorage.setItem('anexepdf_theme', isDark ? 'dark' : 'light');
+            } catch {
+              // Mantém o tema escolhido durante esta visita.
+            }
           });
+        },
+
+        apply(isDark) {
+          document.documentElement.classList.toggle('dark', isDark);
+          dom.themeToggleBtn.setAttribute('aria-checked', String(isDark));
+          dom.themeToggleBtn.title = isDark ? 'Ativar tema claro' : 'Ativar tema escuro';
         },
       };
 

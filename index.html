@@ -77,8 +77,8 @@
   <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#F5F5F7]/80 dark:bg-black/80 border-b border-apple-border/70 dark:border-apple-darkBorder/70 transition-colors duration-300">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
       <!-- Logotipo -->
-      <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-2.5 group focus:outline-none">
-        <img src="./assets/images/Icon.png" alt="" aria-hidden="true" width="44" height="44" class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0 group-hover:scale-105 transition-transform duration-200" />
+      <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-0 group focus:outline-none">
+        <img src="./assets/images/Icon.png" alt="" aria-hidden="true" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 -mr-0.5 object-contain shrink-0 group-hover:scale-105 transition-transform duration-200" />
         <span class="text-lg sm:text-[19px] font-semibold tracking-tight text-apple-text dark:text-[#F5F5F7]">
           Anexe<span class="text-apple-blue">PDF</span>
         </span>
@@ -94,12 +94,18 @@
         <button
           id="themeToggleBtn"
           type="button"
-          aria-label="Alternar tema claro ou escuro"
-          title="Alternar tema"
-          class="p-2.5 rounded-full bg-white dark:bg-apple-darkCard border border-apple-border dark:border-apple-darkBorder text-apple-text dark:text-[#F5F5F7] hover:bg-gray-100 dark:hover:bg-apple-darkElevated active:scale-95 transition-all shadow-apple-sm"
+          role="switch"
+          aria-checked="false"
+          aria-label="Modo escuro"
+          title="Ativar tema escuro"
+          class="theme-toggle"
         >
-          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4 block dark:hidden"></i>
-          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <span class="theme-toggle__option theme-toggle__option--light" aria-hidden="true">
+            <i data-lucide="sun"></i>
+          </span>
+          <span class="theme-toggle__option theme-toggle__option--dark" aria-hidden="true">
+            <i data-lucide="moon"></i>
+          </span>
         </button>
       </div>
     </div>

@@ -19,6 +19,79 @@
       color: #F5F5F7;
     }
 
+    /* Alternador de tema com indicador deslizante. */
+    .theme-toggle {
+      position: relative;
+      isolation: isolate;
+      display: inline-grid;
+      grid-template-columns: repeat(2, 34px);
+      gap: 2px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      width: 80px;
+      height: 44px;
+      padding: 4px;
+      border: 1px solid #DFE2E7;
+      border-radius: 15px;
+      background: #EBEDF0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 34px;
+      height: 34px;
+      box-sizing: border-box;
+      border: 1px solid rgb(0 0 0 / 4%);
+      border-radius: 11px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgb(29 29 31 / 8%), 0 1px 2px rgb(29 29 31 / 4%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-toggle:hover { border-color: #C5CAD3; }
+    .theme-toggle:active { transform: scale(0.97); }
+    .theme-toggle:focus-visible { outline: 2px solid #007AFF; outline-offset: 4px; }
+
+    .theme-toggle__option {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      color: #757B86;
+      transition: color 0.25s ease;
+    }
+
+    .theme-toggle__option svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.8;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-toggle__option--light { color: #006AD4; }
+    .theme-toggle__option--dark svg { transform: rotate(-15deg); }
+    html.dark .theme-toggle { border-color: #35383F; background: #16181C; }
+    html.dark .theme-toggle:hover { border-color: #555B66; }
+
+    html.dark .theme-toggle::before {
+      transform: translateX(36px);
+      border-color: rgb(255 255 255 / 7%);
+      background: #2C3038;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+    }
+
+    html.dark .theme-toggle__option--light { color: #959BA6; }
+    html.dark .theme-toggle__option--light svg { transform: rotate(45deg); }
+    html.dark .theme-toggle__option--dark { color: #BDDAFF; }
+    html.dark .theme-toggle__option--dark svg { transform: rotate(0); }
+
     /* Animação de entrada suave dos cards */
     @keyframes cardEnter {
       from {
